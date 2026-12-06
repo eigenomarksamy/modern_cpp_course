@@ -1,6 +1,6 @@
 # modern c++ daily course: plan
 
-the course is at curriculum 2.0: 119 days (102 lessons and 17 reviews) in 17 modules, live at [cpp.eigenomar.com](https://cpp.eigenomar.com) and in [`modern_cpp_daily_course.md`](../modern_cpp_daily_course.md). no new course work is planned. this plan holds the repository's open work as tickets. its ecosystem onboarding (EO1–EO7) was done on 2026-11-14. the open tickets are [S6](#s6), the ecosystem's tab icon, [DOC6](#doc6) and [SCM6](#scm6), which adopt the ecosystem's standards, and [MIG6](#mig6), which moves this plan's tickets into their GitHub issues.
+the course is at curriculum 2.0: 119 days (102 lessons and 17 reviews) in 17 modules, live at [cpp.eigenomar.com](https://cpp.eigenomar.com) and in [`modern_cpp_daily_course.md`](../modern_cpp_daily_course.md). no new course work is planned. this plan holds the repository's open work as tickets. its ecosystem onboarding (EO1–EO7) was done on 2026-11-14. the open tickets are [S7](#s7) and [S8](#s8), stable lesson addresses and links to the C++ labs that apply the lessons, [DOC6](#doc6) and [SCM6](#scm6), which adopt the ecosystem's standards, and [MIG6](#mig6), which moves this plan's tickets into their GitHub issues.
 
 the lessons themselves are not planned here: they are changed in `.course_build/` as [`authoring.md`](../.course_build/authoring.md) describes. the finished 1.0 to 2.0 restructuring and its decisions are recorded in [`.course_build/site_upgrade/plan.md`](../.course_build/site_upgrade/plan.md), which is a record, not a plan of open work.
 
@@ -37,6 +37,8 @@ the lessons themselves are not planned here: they are changed in `.course_build/
 | [DOC6](#doc6) | the course's documents | tbd | `meta-eigenomar` ST1 | todo |
 | [SCM6](#scm6) | the ecosystem's SCM strategy | tbd | `meta-eigenomar` ST2 | todo |
 | [MIG6](#mig6) | the backlog moves into GitHub issues | xs | `meta-eigenomar` ST3 | todo |
+| [S7](#s7) | stable lesson addresses by lesson id | s | none | todo |
+| [S8](#s8) | lessons link the labs that apply them | m | `pathfinding_playground` L31, `signal_lab` L32, `gravity_engine` L33 | todo |
 
 ## ecosystem onboarding
 
@@ -125,7 +127,7 @@ each step is small and independent, and can be done between other work.
 
 ## the site
 
-changes to how cpp.eigenomar.com's pages are built and served, which touch `scripts/build.mjs` and `site/` but no lesson.
+changes to how cpp.eigenomar.com's pages are built and served, which touch `scripts/build.mjs` and `site/` but no lesson's prose. [S8](#s8)'s links to the labs are a field in the lessons' sources, not a change to what they teach.
 
 <a id="s6"></a>
 
@@ -135,6 +137,24 @@ changes to how cpp.eigenomar.com's pages are built and served, which touch `scri
 - **needs:** nothing.
 - **done when:** every page of the built site links the icon, and the tab shows it on `npm run build`'s output and at cpp.eigenomar.com, in a light and a dark browser theme. `npm run check` passes, and CI passes on `main`.
 - **result (2026-11-27):** `site/favicon.svg` is shared decision SD5's icon, byte for byte. `scripts/build.mjs` copies it to `dist/assets/favicon.svg` and links it in every page's head, and `scripts/test-site.mjs` checks that every page links it, beside the check for the button back to eigenomar.com. `npm run check` passes with 69 checks, one of them new, and the build writes 130 files. in headless Chrome, the dashboard, a lesson, the full course, the cheat sheet, the references and the 404 page each load the icon from `npm run build`'s output. the icon is a filled tile with no `prefers-color-scheme` rule, so it is the same in a light and a dark theme. committed in `8f0b471`, and CI passes on `main`. at cpp.eigenomar.com the same six kinds of page load the icon, whose bytes are the committed file's.
+
+<a id="s7"></a>
+
+### S7 · stable lesson addresses by lesson id · s
+
+- **do:** a lesson's page is at `/day/NN/`, its day number, which a curriculum change can shift, so a link from outside the course could come to open the wrong lesson. give every lesson a stable address from its lesson id, the id progress already keeps, at `/lesson/<id>/`, which opens its current `/day/NN/` page. the C++ labs link their lessons by it, and the course links them back in [S8](#s8).
+- **needs:** nothing.
+- **done when:** every lesson id in `.course_build/curriculum.json`, the reviews' included, has a `/lesson/<id>/` address in the built site that opens that lesson's page, and an unknown id gets the 404 page. `scripts/test-site.mjs` checks both for every lesson, the README's route table lists the address, `npm run check` passes, and CI passes on `main`.
+- **out of scope:** changing the `/day/NN/` pages or their numbering.
+
+<a id="s8"></a>
+
+### S8 · lessons link the labs that apply them · m
+
+- **do:** the three C++ labs apply what the course teaches: `pathfinding_playground` at paths.eigenomar.com, `signal_lab` at signal.eigenomar.com and `gravity_engine` at gravity.eigenomar.com. let a lesson name the labs that apply it, and show them on its page in a short "see it applied" part, each lab with its name, its link and a line on where it uses the lesson. the lessons named are the ones each lab links from its own documentation, by [S7](#s7)'s addresses, as its result lists them (`pathfinding_playground` L31, `signal_lab` L32 and `gravity_engine` L33), so the links go both ways.
+- **needs:** the three labs' lists of lessons: `pathfinding_playground` L31, `signal_lab` L32 and `gravity_engine` L33, each done after its lab's first release.
+- **done when:** every lesson a lab's list names links that lab, and no other lesson does. the field that names a lab is in [`authoring.md`](../.course_build/authoring.md), `course.py validate` accepts only the three labs in it, and `scripts/test-site.mjs` checks that each lesson page shows its labs' links. `npm run check` passes, and CI passes on `main`.
+- **out of scope:** new lessons, or lesson prose about the labs beyond the "see it applied" part.
 
 ## ecosystem standards
 
@@ -168,6 +188,7 @@ a third standard, `meta-eigenomar` ST3, makes GitHub's issues the home of every 
 
 ## log
 
+- 2026-12-06 · plan · added S7 and S8, from the owner's idea: "links between the modern C++ labs (`pathfinding_playground`, `signal_lab`, `gravity_engine`) and `modern_cpp_course`: a lesson can point to a lab that applies it, and a lab's documentation to the lessons behind its C++." S7 (#5) gives each lesson a stable address by its id, so the labs' links survive a curriculum change, and is ready. S8 (#6) links the labs from their lessons once each lab has listed them (`pathfinding_playground` L31, `signal_lab` L32, `gravity_engine` L33), so its issue waits as `blocked`.
 - 2026-11-27 · S6 · done: every page links the ecosystem's tab icon, the lambda on a light-blue tile (shared decision SD5), copied into `dist/assets/` by the build, and the site's tests check it. `npm run check` passes (69 checks).
 - 2026-11-27 · plan · added MIG6, in a new lane, at the owner's request: this repository's cutover to GitHub as the home of its backlog, the ecosystem's standard `meta-eigenomar` ST3, whose decisions were made that day. it needs ST3, so its issue waits as `blocked`.
 - 2026-11-26 · plan · renamed, since the ecosystem's lanes are numbered across its repositories: S6 from `S1`, DOC6 from `DOC1` and SCM6 from `SCM1`. their anchors, headings, index rows and issues changed with them, and the log keeps the ids it was written with.
