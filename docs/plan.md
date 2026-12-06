@@ -180,7 +180,7 @@ a third standard, `meta-eigenomar` ST3, makes GitHub's issues the home of every 
 
 <a id="mig6"></a>
 
-### MIG6 · the backlog moves into GitHub issues · tbd
+### MIG6 · the backlog moves into GitHub issues · xs
 
 - **do:** move this plan's planning to GitHub all at once, following the cutover steps of the ecosystem's standard `meta-eigenomar` ST3. each open ticket's content moves into its issue's body, keeping its id and its issue's `<id>: <title>`. ideas not yet tickets become draft items in the Project with status `idea`, hard needs are blocked-by links, and size, status and priority live only in the Project. done, dropped and moved tickets stay here as a frozen archive, and each open ticket's anchor stays, linking its issue.
 - **needs:** GitHub as the home of the backlog (`meta-eigenomar` ST3), which includes the ecosystem's own cutover first and the backlog's backup. DOC6 is a planning need: the plan's direction moves into the vision before this plan retires.
@@ -188,6 +188,7 @@ a third standard, `meta-eigenomar` ST3, makes GitHub's issues the home of every 
 
 ## log
 
+- 2026-12-06 · plan · MIG6's heading takes its size from the Project, xs, which the index already had.
 - 2026-12-06 · plan · added S7 and S8, from the owner's idea: "links between the modern C++ labs (`pathfinding_playground`, `signal_lab`, `gravity_engine`) and `modern_cpp_course`: a lesson can point to a lab that applies it, and a lab's documentation to the lessons behind its C++." S7 (#5) gives each lesson a stable address by its id, so the labs' links survive a curriculum change, and is ready. S8 (#6) links the labs from their lessons once each lab has listed them (`pathfinding_playground` L31, `signal_lab` L32, `gravity_engine` L33), so its issue waits as `blocked`.
 - 2026-11-27 · S6 · done: every page links the ecosystem's tab icon, the lambda on a light-blue tile (shared decision SD5), copied into `dist/assets/` by the build, and the site's tests check it. `npm run check` passes (69 checks).
 - 2026-11-27 · plan · added MIG6, in a new lane, at the owner's request: this repository's cutover to GitHub as the home of its backlog, the ecosystem's standard `meta-eigenomar` ST3, whose decisions were made that day. it needs ST3, so its issue waits as `blocked`.
