@@ -27,6 +27,7 @@ the first version fit everything into 56 days and 8 weeks. measured honestly, pr
 | --- | --- |
 | `/` | dashboard: progress, "continue learning", the curriculum by module, links, progress export and import |
 | `/day/NN/` | one lesson: objective, prerequisites, core reading, collapsed optional material, previous and next, mark as completed |
+| `/lesson/<id>/` | a lesson's stable address, by its lesson id: redirects to its current `/day/NN/` page, so a link from outside the course survives a curriculum change |
 | `/full/` | the whole course on one page with a clickable table of contents |
 | `/cheat-sheet/`, `/references/` | the supplementary sections |
 | `/modern_cpp_daily_course.md` | the Markdown download |
@@ -102,7 +103,7 @@ requires Node 22.12 or newer and Python 3.10 or newer. `npm run assemble` and `n
 | `npm run preview` | build and serve locally with wrangler |
 | `npm run deploy` | build and deploy to Cloudflare from your machine |
 
-deploys go to the `modern-cpp-course` Worker, which serves `dist/` as static assets (directory index pages, automatic trailing slashes, `404.html` for unknown paths) and attaches `cpp.eigenomar.com`. with the repository connected in the Cloudflare dashboard (build command `npm run build`, deploy command `npx wrangler deploy`), every push to `main` goes live. the build only needs Node: the generated `site/course.json` is committed, so Cloudflare does not need Python.
+deploys go to the `modern-cpp-course` Worker, which serves `dist/` as static assets (directory index pages, automatic trailing slashes, `404.html` for unknown paths, and the stable lesson addresses' redirects in `_redirects`) and attaches `cpp.eigenomar.com`. with the repository connected in the Cloudflare dashboard (build command `npm run build`, deploy command `npx wrangler deploy`), every push to `main` goes live. the build only needs Node: the generated `site/course.json` is committed, so Cloudflare does not need Python.
 
 GitHub Actions (`.github/workflows/ci.yml`) validates the sources and checks that the generated files are up to date, compiles and runs the examples with GCC 14 and Clang 18 under sanitizers, and builds and tests the website in headless Chrome.
 

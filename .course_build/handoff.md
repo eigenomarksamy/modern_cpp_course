@@ -17,7 +17,7 @@ the course is at curriculum 2.0: 119 days (102 lessons and 17 reviews) in 17 mod
 3. `python .course_build/tools/course.py assemble` regenerates `modern_cpp_daily_course.md`, `site/course.json`, and `curriculum.md`.
 4. `npm run build && npm test` builds and tests the website; `python .course_build/tools/check_ui.py` checks its text.
 
-never edit the generated files directly. adding a lesson: create the file, add its id to a module in `curriculum.json`, reassemble; day numbers and cross references renumber themselves. stable ids are also what browsers store as progress, so **never rename a lesson id** without adding a migration (see "progress" below).
+never edit the generated files directly. adding a lesson: create the file, add its id to a module in `curriculum.json`, reassemble; day numbers and cross references renumber themselves. stable ids are also what browsers store as progress and what the site's stable addresses, `/lesson/<id>/`, are made of, so **never rename a lesson id** without adding a migration (see "progress" below).
 
 ## progress and migration
 

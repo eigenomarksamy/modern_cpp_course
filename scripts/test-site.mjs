@@ -2,13 +2,14 @@
 //
 // 1. static checks, always: every internal link and anchor resolves, every page
 //    has the landmarks and labels the reader relies on, and the routes exist;
+//    every lesson id's stable address, /lesson/<id>/, opens its lesson over HTTP;
 // 2. browser checks, when Chrome or Edge is available (CHROME_PATH, or the usual
 //    install locations): a headless browser driven over the DevTools protocol
 //    exercises progress, v1 migration, export/import, old-link redirects, copy
 //    buttons, Compiler Explorer links, search, themes, and phone-width layout.
 //
 // No dependencies beyond Node 22: a tiny static server emulates Cloudflare's
-// static-asset routing (directory index, trailing slash, 404.html).
+// static-asset routing (_redirects, directory index, trailing slash, 404.html).
 //
 //   node scripts/test-site.mjs [--screenshots DIR] [--no-browser]
 import { spawn } from 'node:child_process';
@@ -54,6 +55,26 @@ for (const p of ['/', '/full/', '/cheat-sheet/', '/references/', '/404.html']) {
   check(`route ${p} exists`, anchors.has(p));
 }
 check('markdown download exists', files.includes(`${DIST}/modern_cpp_daily_course.md`));
+
+// stable lesson addresses: dist/_redirects sends /lesson/<id>/ to the lesson's current day.
+// the ids come from the curriculum itself, reviews included, not from the build's own input
+const curriculumIds = JSON.parse(await readFile('.course_build/curriculum.json', 'utf8')).modules.flatMap((m) => m.lessons);
+const slugOf = new Map(course.lessons.map((l) => [l.id, l.slug]));
+const redirects = new Map();
+if (files.includes(`${DIST}/_redirects`)) {
+  for (const line of (await readFile(`${DIST}/_redirects`, 'utf8')).split('\n')) {
+    const [from, to, status] = line.trim().split(/\s+/);
+    if (from && !from.startsWith('#')) redirects.set(from, { to, status: Number(status) });
+  }
+}
+const noAddress = curriculumIds.filter((id) => [`/lesson/${id}/`, `/lesson/${id}`].some((from) => {
+  const r = redirects.get(from);
+  return !slugOf.has(id) || !r || r.to !== `/day/${slugOf.get(id)}/` || r.status !== 302 || !anchors.has(r.to);
+}));
+check('every lesson id has a stable address redirecting to its day', curriculumIds.length === course.lessons.length && noAddress.length === 0,
+      `${curriculumIds.length} lesson ids${noAddress.length ? `, wrong for ${noAddress.slice(0, 5).join(', ')}` : ''}`);
+const strays = [...redirects.keys()].filter((from) => !curriculumIds.includes(/^\/lesson\/([\w-]+)\/?$/.exec(from)?.[1]));
+check('redirects name only lesson addresses', strays.length === 0, strays.slice(0, 5).join(', '));
 check('search index lists every lesson', JSON.parse(await readFile(`${DIST}/search-index.json`, 'utf8')).length === course.lessons.length);
 
 let broken = [];
@@ -112,7 +133,10 @@ function serve() {
       res.writeHead(status, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
       res.end(await readFile(file));
     };
+    const rule = redirects.get(p);
+    if (rule) { res.writeHead(rule.status, { location: rule.to }); res.end(); return; }
     try {
+      if (p === '/_redirects') return send(join(DIST, '404.html'), 404);   // Cloudflare reads it, never serves it
       const file = join(DIST, p);
       const s = await stat(file).catch(() => null);
       if (s && s.isDirectory()) {
@@ -123,6 +147,28 @@ function serve() {
     } catch (e) { res.writeHead(500); res.end(String(e)); }
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
+}
+
+// ---------------------------------------------------------------- stable addresses over HTTP
+
+async function addressTests(base) {
+  const wrong = [];
+  for (const id of curriculumIds) {
+    for (const path of [`/lesson/${id}/`, `/lesson/${id}`]) {
+      const r = await fetch(base + path);
+      const text = await r.text();
+      if (r.status !== 200 || !r.redirected || new URL(r.url).pathname !== `/day/${slugOf.get(id)}/` ||
+          !text.includes(`data-lesson="${id}"`)) wrong.push(path);
+    }
+  }
+  check('every stable lesson address opens its lesson', wrong.length === 0,
+        `${curriculumIds.length} lessons, with and without the trailing slash${wrong.length ? `; wrong: ${wrong.slice(0, 5).join(', ')}` : ''}`);
+  const unknown = [];
+  for (const path of ['/lesson/no-such-lesson/', '/lesson/no-such-lesson', '/lesson/']) {
+    const r = await fetch(base + path);
+    if (r.status !== 404 || !/<h1>page not found<\/h1>/.test(await r.text())) unknown.push(path);
+  }
+  check('an unknown lesson id gets the 404 page', unknown.length === 0, unknown.join(', '));
 }
 
 // ---------------------------------------------------------------- browser
@@ -316,6 +362,9 @@ async function browserTests(base) {
     check('old #cheat-sheet links redirect', await waitFor(`location.pathname === '/cheat-sheet/'`));
     await go('/day/7/');
     check('unpadded day routes redirect', await waitFor(`location.pathname === '/day/07/'`));
+    await go('/lesson/move-semantics/');
+    check('a stable lesson address opens the lesson in the browser', await waitFor(`location.pathname === '/day/${dayOf('move-semantics')}/'`) &&
+          (await ev(`document.body.dataset.lesson`)) === 'move-semantics');
     await go(`/#module-${course.modules[5].id}`);
     check('module links expand their module', await waitFor(`document.getElementById('module-${course.modules[5].id}').open`));
     await go('/no/such/page/');
@@ -389,6 +438,7 @@ async function browserTests(base) {
 
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
+try { await addressTests(base); } catch (e) { check('stable address checks ran', false, e.message); }
 try { await browserTests(base); } catch (e) { check('browser checks ran', false, e.message); }
 server.close();
 console.log(`\n${results.length - failures} passed, ${failures} failed`);
