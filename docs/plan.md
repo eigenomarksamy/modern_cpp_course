@@ -1,6 +1,6 @@
 # modern c++ daily course: plan
 
-the course is at curriculum 2.0: 119 days (102 lessons and 17 reviews) in 17 modules, live at [cpp.eigenomar.com](https://cpp.eigenomar.com) and in [`modern_cpp_daily_course.md`](../modern_cpp_daily_course.md). no new course work is planned. this plan holds the repository's open work as tickets. its ecosystem onboarding (EO1–EO7) was done on 2026-11-14. the open tickets are [S7](#s7) and [S8](#s8), stable lesson addresses and links to the C++ labs that apply the lessons, [DOC6](#doc6) and [SCM6](#scm6), which adopt the ecosystem's standards, and [MIG6](#mig6), which moves this plan's tickets into their GitHub issues.
+the course is at curriculum 2.0: 119 days (102 lessons and 17 reviews) in 17 modules, live at [cpp.eigenomar.com](https://cpp.eigenomar.com) and in [`modern_cpp_daily_course.md`](../modern_cpp_daily_course.md). no new course work is planned. this plan holds the repository's open work as tickets. its ecosystem onboarding (EO1–EO7) was done on 2026-11-14. the open tickets are [S8](#s8), links to the C++ labs that apply the lessons by [S7](#s7)'s stable lesson addresses, [DOC6](#doc6) and [SCM6](#scm6), which adopt the ecosystem's standards, and [MIG6](#mig6), which moves this plan's tickets into their GitHub issues.
 
 the lessons themselves are not planned here: they are changed in `.course_build/` as [`authoring.md`](../.course_build/authoring.md) describes. the finished 1.0 to 2.0 restructuring and its decisions are recorded in [`.course_build/site_upgrade/plan.md`](../.course_build/site_upgrade/plan.md), which is a record, not a plan of open work.
 
@@ -37,7 +37,7 @@ the lessons themselves are not planned here: they are changed in `.course_build/
 | [DOC6](#doc6) | the course's documents | tbd | `meta-eigenomar` ST1 | todo |
 | [SCM6](#scm6) | the ecosystem's SCM strategy | tbd | `meta-eigenomar` ST2 | todo |
 | [MIG6](#mig6) | the backlog moves into GitHub issues | xs | `meta-eigenomar` ST3 | todo |
-| [S7](#s7) | stable lesson addresses by lesson id | s | none | todo |
+| [S7](#s7) | stable lesson addresses by lesson id | s | none | done |
 | [S8](#s8) | lessons link the labs that apply them | m | `pathfinding_playground` L31, `signal_lab` L32, `gravity_engine` L33 | todo |
 
 ## ecosystem onboarding
@@ -140,13 +140,13 @@ changes to how cpp.eigenomar.com's pages are built and served, which touch `scri
 
 <a id="s7"></a>
 
-### S7 · stable lesson addresses by lesson id · s
+### S7 · stable lesson addresses by lesson id · done
 
 - **do:** a lesson's page is at `/day/NN/`, its day number, which a curriculum change can shift, so a link from outside the course could come to open the wrong lesson. give every lesson a stable address from its lesson id, the id progress already keeps, at `/lesson/<id>/`, which opens its current `/day/NN/` page. the C++ labs link their lessons by it, and the course links them back in [S8](#s8).
 - **needs:** nothing.
 - **done when:** every lesson id in `.course_build/curriculum.json`, the reviews' included, has a `/lesson/<id>/` address in the built site that opens that lesson's page, and an unknown id gets the 404 page. `scripts/test-site.mjs` checks both for every lesson, the README's route table lists the address, `npm run check` passes, and CI passes on `main`.
 - **out of scope:** changing the `/day/NN/` pages or their numbering.
-- **result (2026-12-16):** `scripts/build.mjs` writes `dist/_redirects`, which Cloudflare's static assets read: two rules for each of the 119 lessons, `/lesson/<id>/` and `/lesson/<id>`, each a 302 to the lesson's current `/day/NN/` page. a 302 rather than a 301, since a browser keeps a 301, which would outlive the next renumbering. there are no new pages, so an unknown id falls through to the 404 page. `scripts/test-site.mjs` takes the ids from `.course_build/curriculum.json`, checks that each has both rules and that they lead to its page, and that no rule names anything else. its server now follows `_redirects` as Cloudflare does, so it opens every lesson's address over HTTP, both forms, and checks that the page is that lesson's and that an unknown id gets the 404 page. a browser check opens one address. the README's route table lists the address. `npm run check` passes with 74 checks, five of them new, and breaking two rules fails two of them. under `wrangler dev`, every address of the 119 redirects with a 302 to its lesson, unknown ids get the 404 page, and `_redirects` itself isn't served. CI on `main` and the check at cpp.eigenomar.com wait for the push.
+- **result (2026-12-16):** `scripts/build.mjs` writes `dist/_redirects`, which Cloudflare's static assets read: two rules for each of the 119 lessons, `/lesson/<id>/` and `/lesson/<id>`, each a 302 to the lesson's current `/day/NN/` page. a 302 rather than a 301, since a browser keeps a 301, which would outlive the next renumbering. there are no new pages, so an unknown id falls through to the 404 page. `scripts/test-site.mjs` takes the ids from `.course_build/curriculum.json`, checks that each has both rules and that they lead to its page, and that no rule names anything else. its server now follows `_redirects` as Cloudflare does, so it opens every lesson's address over HTTP, both forms, and checks that the page is that lesson's and that an unknown id gets the 404 page. a browser check opens one address. the README's route table lists the address. `npm run check` passes with 74 checks, five of them new, and breaking two rules fails two of them. under `wrangler dev`, every address of the 119 redirects with a 302 to its lesson, unknown ids get the 404 page, and `_redirects` itself isn't served. committed in `78724fb`, and CI passes on `main`, the five new checks among its 74. at cpp.eigenomar.com, the same: every address of the 119, with and without the trailing slash, redirects with a 302 to its lesson's page, unknown ids get the 404 page, and `_redirects` isn't served.
 
 <a id="s8"></a>
 
@@ -189,6 +189,7 @@ a third standard, `meta-eigenomar` ST3, makes GitHub's issues the home of every 
 
 ## log
 
+- 2026-12-16 · S7 · done: every lesson has a stable address, `/lesson/<id>/`, a 302 in `dist/_redirects` to its current `/day/NN/` page, and an unknown id gets the 404 page. the site's tests open every lesson's address. `npm run check` passes (74 checks), and so does CI on `main`. the C++ labs can now link their lessons by id, which S8's lists need.
 - 2026-12-06 · plan · MIG6's heading takes its size from the Project, xs, which the index already had.
 - 2026-12-06 · plan · added S7 and S8, from the owner's idea: "links between the modern C++ labs (`pathfinding_playground`, `signal_lab`, `gravity_engine`) and `modern_cpp_course`: a lesson can point to a lab that applies it, and a lab's documentation to the lessons behind its C++." S7 (#5) gives each lesson a stable address by its id, so the labs' links survive a curriculum change, and is ready. S8 (#6) links the labs from their lessons once each lab has listed them (`pathfinding_playground` L31, `signal_lab` L32, `gravity_engine` L33), so its issue waits as `blocked`.
 - 2026-11-27 · S6 · done: every page links the ecosystem's tab icon, the lambda on a light-blue tile (shared decision SD5), copied into `dist/assets/` by the build, and the site's tests check it. `npm run check` passes (69 checks).
